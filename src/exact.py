@@ -18,17 +18,22 @@ def gurobi_env():
     return gp.Env(params={"OutputFlag": 0})
 
 
-def brute_force(w, C, k):
-    """Return the best mask keeping k of the weights in w (1, n), and its damage."""
-    n = w.shape[1]
+@functools.cache
+def all_masks(n, k):
+    """Every mask keeping k of n weights, one per row."""
     kept_sets = list(itertools.combinations(range(n), k))
     masks = torch.zeros(len(kept_sets), n, dtype=torch.bool)
     for i, kept in enumerate(kept_sets):
         masks[i, list(kept)] = True
+    return masks
 
+
+def brute_force(w, C, k):
+    """Return the best mask keeping k of the weights in w (1, n), and its damage."""
+    masks = all_masks(w.shape[1], k)
     S = scores.damage(w.expand(len(masks), -1), w.double() * masks, C)
     best = S.argmin()
-    return masks[best], S[best].item()
+    return masks[best].clone(), S[best].item()
 
 
 def sample_toy_rows(layers, count, n, seed=0):

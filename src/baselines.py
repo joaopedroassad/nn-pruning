@@ -1,6 +1,8 @@
 """Baseline pruning masks. Each keeps exactly k weights in every row of W (rows, n)."""
 import torch
 
+import scores
+
 
 def keep_count(n, sparsity):
     return max(1, round((1 - sparsity) * n))
@@ -8,7 +10,7 @@ def keep_count(n, sparsity):
 
 def top_k_mask(scores, k):
     indices = scores.topk(k, dim=1).indices
-    return torch.zeros(scores.shape, dtype=torch.bool).scatter_(1, indices, True)
+    return torch.zeros_like(scores, dtype=torch.bool).scatter_(1, indices, True)
 
 
 def random_mask(W, k, seed):
@@ -41,6 +43,33 @@ def greedy_mask(W, C, k):
         cheapest = cost.argmin(dim=1)
         removed[row_ids, cheapest] = True
         C_d += W[row_ids, cheapest][:, None] * C[cheapest]
+    return ~removed
+
+
+def fix_aware_greedy_mask(W, C, k):
+    """Repeatedly remove the weight that adds the least damage once the kept weights are refitted."""
+    W = W.double()
+    delta = scores.DAMPING * C.diagonal().mean()
+    H_inv = torch.linalg.inv(C + delta * torch.eye(C.shape[0], dtype=torch.float64))
+    return torch.cat([remove_with_refit(w, H_inv, delta, k) for w in W.split(scores.FIX_CHUNK)])
+
+
+def remove_with_refit(W, H_inv, delta, k):
+    rows, n = W.shape
+    H_inv = H_inv.expand(rows, n, n).clone()
+    v = W.clone()
+    removed = torch.zeros(rows, n, dtype=torch.bool)
+    row_ids = torch.arange(rows)
+
+    for _ in range(n - k):
+        cost = v ** 2 / H_inv.diagonal(dim1=1, dim2=2) - delta * W ** 2
+        cost[removed] = float("inf")
+        cheapest = cost.argmin(dim=1)
+        column = H_inv[row_ids, :, cheapest]
+        pivot = column[row_ids, cheapest]
+        v -= (v[row_ids, cheapest] / pivot)[:, None] * column
+        H_inv -= column[:, :, None] * column[:, None, :] / pivot[:, None, None]
+        removed[row_ids, cheapest] = True
     return ~removed
 
 

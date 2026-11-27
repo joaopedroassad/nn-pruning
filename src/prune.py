@@ -33,6 +33,8 @@ def select(method, W, C, k, seed):
         return baselines.wanda_mask(W, C, k)
     if method == "greedy":
         return baselines.greedy_mask(W, C, k)
+    if method == "fix_aware_greedy":
+        return baselines.fix_aware_greedy_mask(W, C, k)
     raise ValueError(f"Unknown method: {method}")
 
 
