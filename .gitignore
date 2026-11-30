@@ -6,3 +6,4 @@ nets/
 gurobi.log
 wandb/
 .DS_Store
+._*

@@ -1,0 +1,12 @@
+run,stage,num_layers,decode,subset_prob,use_bias,seed,val_ratio,best_step,steps,minutes,batch_rows,lr,card_weight,device,torch,platform
+layers1_gumbel_p0.3_bias_seed0,1,1,gumbel,0.3,True,0,1.3635239771207468,25000,33000,19.38,64,0.0001,100.0,cuda,2.15.0+cu132,Linux-x86_64
+layers1_straight_through_p0.3_bias_seed0,1,1,straight_through,0.3,True,0,1.547875174093278,12000,20000,11.99,64,0.0001,100.0,cuda,2.15.0+cu132,Linux-x86_64
+layers3_gumbel_p0.3_bias_seed0,1,3,gumbel,0.3,True,0,1.3276294607871588,33000,40000,62.34,64,0.0001,100.0,cuda,2.15.0+cu132,Linux-x86_64
+layers3_straight_through_p0.3_bias_seed0,1,3,straight_through,0.3,True,0,1.3698307709539819,16000,24000,37.37,64,0.0001,100.0,cuda,2.15.0+cu132,Linux-x86_64
+layers3_gumbel_p0.1_bias_seed0,2,3,gumbel,0.1,True,0,1.4943664762607798,6000,14000,15.68,64,0.0001,100.0,cuda,2.15.0+cu132,Linux-x86_64
+layers3_gumbel_p0.5_bias_seed0,2,3,gumbel,0.5,True,0,1.2890193927173523,25000,33000,34.04,64,0.0001,100.0,cuda,2.15.0+cu132,Linux-x86_64
+layers3_gumbel_p0.3_nobias_seed0,2,3,gumbel,0.3,False,0,1.302250352634917,29000,37000,33.22,64,0.0001,100.0,cuda,2.15.0+cu132,Linux-x86_64
+layers3_gumbel_p0.5_bias_seed1,3,3,gumbel,0.5,True,1,1.3319159395339946,20000,28000,28.83,64,0.0001,100.0,cuda,2.15.0+cu132,Linux-x86_64
+layers3_gumbel_p0.5_bias_seed2,3,3,gumbel,0.5,True,2,1.2611179551854612,20000,28000,29.07,64,0.0001,100.0,cuda,2.15.0+cu132,Linux-x86_64
+layers3_gumbel_p0.5_bias_seed3,3,3,gumbel,0.5,True,3,1.2578472078297667,33000,40000,41.28,64,0.0001,100.0,cuda,2.15.0+cu132,Linux-x86_64
+layers3_gumbel_p0.5_bias_seed4,3,3,gumbel,0.5,True,4,1.2723632974175973,38000,40000,41.21,64,0.0001,100.0,cuda,2.15.0+cu132,Linux-x86_64
