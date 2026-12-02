@@ -14,10 +14,9 @@ import torch
 
 import baselines
 import scores
-from consformer import ConsFormer, improve_masks
-from evaluate import read_rows
+from consformer import improve_masks
 from prune import SPARSITIES
-from train_consformer import CHECKPOINTS, DEVICE, RUNS_CSV, load_layers, model_args
+from train_consformer import DEVICE, load_best_model, load_layers
 
 RUN = None
 FIRST_LAYER_ROWS = 32
@@ -28,16 +27,6 @@ RANDOM_STEPS = 50
 
 def verdict(ok):
     return "PASS" if ok else "FAIL"
-
-
-def load_model():
-    rows = [row for row in read_rows(RUNS_CSV) if row["use_bias"] == "True"]
-    name = RUN or min(rows, key=lambda row: float(row["val_ratio"]))["run"]
-    checkpoint = torch.load(CHECKPOINTS / f"{name}.pt", map_location=DEVICE, weights_only=True)
-    model = ConsFormer(**model_args(checkpoint["config"])).to(DEVICE)
-    model.load_state_dict(checkpoint["state"]["best_model"])
-    print(f"Checking {name} (best validation S/S_greedy {checkpoint['state']['best_ratio']:.3f})\n")
-    return model
 
 
 def validation_layers():
@@ -93,7 +82,8 @@ def check_exact_k(all_masks):
 
 
 def main():
-    model = load_model()
+    model, name = load_best_model(RUN)
+    print(f"Checking {name}\n")
     layers = validation_layers()
     all_masks = []
     results = [check_damage_drops(model, layers, all_masks), check_beats_random(model, layers, all_masks),

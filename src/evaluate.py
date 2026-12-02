@@ -58,6 +58,14 @@ def read_rows(path):
         return list(csv.DictReader(f))
 
 
+def write_rows(path, rows):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with open(path, "w", newline="") as f:
+        writer = csv.DictWriter(f, fieldnames=list(rows[0]))
+        writer.writeheader()
+        writer.writerows(rows)
+
+
 def append_row(path, row, fields):
     path.parent.mkdir(parents=True, exist_ok=True)
     is_new = not path.exists()

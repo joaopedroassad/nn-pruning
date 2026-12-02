@@ -5,7 +5,6 @@ Run:  .venv/bin/python experiments/fix_aware_gaps.py
 Toy rows of 20 inputs are solved by brute force. Full layers have no known optimum, so there
 greedy and fix-aware greedy are compared on test accuracy.
 """
-import csv
 import itertools
 import statistics
 import sys
@@ -21,6 +20,7 @@ import torch
 import baselines
 import scores
 from exact import all_masks, brute_force
+from evaluate import write_rows
 from exact_gaps import NET_NAMES, is_optimal
 from prune import METHODS, SPARSITIES, prune_net, select
 from train_nets import accuracy, layer_inputs, load_net
@@ -136,14 +136,6 @@ def full_layer_runs(name):
                      "output_error_total": sum(info["output_error"]),
                      "time_select": round(info["time_select"], 4)})
     return runs
-
-
-def write_rows(path, rows):
-    path.parent.mkdir(parents=True, exist_ok=True)
-    with open(path, "w", newline="") as f:
-        writer = csv.DictWriter(f, fieldnames=list(rows[0]))
-        writer.writeheader()
-        writer.writerows(rows)
 
 
 def print_gap_table(table):

@@ -71,8 +71,19 @@ def load_layers(split):
         for i, ((W, _), X) in enumerate(zip(net["layers"], layer_inputs(net, calib)[0])):
             W, C = W.double(), scores.covariance(X)
             live = torch.einsum("rn,nm,rm->r", W, C, W) > 0
-            layers.append({"W": W[live].to(DEVICE), "C": C.to(DEVICE), "first_layer": i == 0})
+            layers.append({"net": name, "config": net["config"], "layer": i + 1,
+                           "W": W[live].to(DEVICE), "C": C.to(DEVICE), "first_layer": i == 0})
     return layers
+
+
+def load_best_model(run=None):
+    """The best weights of a run; by default the run with attention bias that validated best."""
+    rows = [row for row in read_rows(RUNS_CSV) if row["use_bias"] == "True"]
+    name = run or min(rows, key=lambda row: float(row["val_ratio"]))["run"]
+    checkpoint = torch.load(CHECKPOINTS / f"{name}.pt", map_location=DEVICE, weights_only=True)
+    model = ConsFormer(**model_args(checkpoint["config"])).to(DEVICE)
+    model.load_state_dict(checkpoint["state"]["best_model"])
+    return model, name
 
 
 def validation_problems():
