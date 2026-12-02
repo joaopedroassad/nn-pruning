@@ -10,11 +10,13 @@ from contextlib import contextmanager
 
 import baselines
 import scores
+from consformer import improve_masks
 from train_nets import ACTIVATIONS, layer_inputs
 
 METHODS = ("random", "magnitude", "wanda", "greedy")
 SPARSITIES = (0.5, 0.7, 0.8, 0.9, 0.95, 0.98)
 MODES = (("none", False), ("none", True), ("simple", False), ("simple", True), ("error_correcting", True))
+CONSFORMER_STEPS = 200
 
 
 @contextmanager
@@ -24,7 +26,7 @@ def timed(info, key):
     info[key] += time.perf_counter() - start
 
 
-def select(method, W, C, k, seed):
+def select(method, W, C, k, seed, model=None, first_layer=False):
     if method == "random":
         return baselines.random_mask(W, k, seed)
     if method == "magnitude":
@@ -35,6 +37,8 @@ def select(method, W, C, k, seed):
         return baselines.greedy_mask(W, C, k)
     if method == "fix_aware_greedy":
         return baselines.fix_aware_greedy_mask(W, C, k)
+    if method == "consformer":
+        return improve_masks(model, W, C, k, CONSFORMER_STEPS, first_layer, seed=seed)[0]
     raise ValueError(f"Unknown method: {method}")
 
 
@@ -43,7 +47,7 @@ def pre_activation(h, W, b):
     return z if b is None else z + b.double()
 
 
-def prune_net(net, calib_x, method, sparsity, sequential="none", fix=False, seed=0):
+def prune_net(net, calib_x, method, sparsity, sequential="none", fix=False, seed=0, model=None):
     """Return the pruned network and its per-layer damage, weight counts and timings."""
     info = {"objective": [], "output_error": [], "kept": 0, "total": 0,
             "time_setup": 0.0, "time_select": 0.0, "time_fix": 0.0}
@@ -62,7 +66,7 @@ def prune_net(net, calib_x, method, sparsity, sequential="none", fix=False, seed
             k = baselines.keep_count(W.shape[1], sparsity)
 
         with timed(info, "time_select"):
-            M = select(method, W, C, k, seed + i)
+            M = select(method, W, C, k, seed + i, model, first_layer=i == 0)
 
         with timed(info, "time_fix"):
             W_new = W.double() * M
