@@ -64,24 +64,34 @@ The table shows median damage relative to greedy (1.00 = equal to greedy) on the
 
 | Sparsity | First layer: Wanda | First layer: ConsFormer | Hidden layers: Wanda | Hidden layers: ConsFormer |
 |---|---|---|---|---|
-| 50% | **3.5** | 23.6 | 3.2 | **3.0** |
-| 70% | 4.4 | **3.1** | 3.5 | **1.6** |
-| 80% | 4.6 | **2.1** | 3.0 | **1.4** |
+| 50% | **3.9** | 17.6 | 3.2 | **2.9** |
+| 70% | 4.5 | **3.2** | 3.5 | **1.6** |
+| 80% | 4.2 | **2.1** | 3.0 | **1.4** |
 | 90% | 2.7 | **1.5** | 2.0 | **1.1** |
-| 95% | 1.8 | **1.3** | 1.4 | **1.00** |
+| 95% | 1.7 | **1.3** | 1.4 | **1.00** |
 | 98% | 1.3 | **1.2** | 1.2 | **1.00** |
 
 - **It beats magnitude everywhere, and Wanda everywhere except first-layer rows at 50%.**
-- **It matches greedy on hidden-layer rows at 95–98%, but doesn't beat it.** Started from greedy's own mask, it finds an improvement on only 0–7% of rows.
+- **It matches greedy on hidden-layer rows at 95–98%, but doesn't beat it.** When starting from greedy's own mask, it finds an improvement on only 0–7% of rows.
 - **The attention bias made no measurable difference on S.** 1.302 without it vs 1.328 with it on the validation metric, inside the seed spread of ±0.03.
 - **Training on first-layer rows doesn't hurt hidden layers.** Five models trained on hidden-layer rows only matched the mixed models within the seed spread at 90–98% sparsity, and were slightly worse at 80%.
+
+On 8 test networks it never saw in training, each with a dataset (KMNIST), activation (tanh) or width that no training network had, the same comparison gives:
+
+| Sparsity | First layer: Wanda | First layer: ConsFormer | Hidden layers: Wanda | Hidden layers: ConsFormer |
+|---|---|---|---|---|
+| 50% | **5.9** | 8.9 | 3.7 | **3.0** |
+| 70% | 5.4 | **2.6** | 3.7 | **2.1** |
+| 80% | 3.9 | **2.0** | 3.1 | **1.8** |
+| 90% | 2.3 | **1.5** | 1.9 | **1.3** |
+| 95% | 1.6 | **1.3** | 1.4 | **1.10** |
+| 98% | 1.2 | **1.1** | 1.2 | **1.02** |
 
 ### What this means
 
 On S, greedy is close to optimal, so there is little room for a learned solver. That matches what ConsFormer achieves: better than the one-shot heuristics, not better than greedy. The weight interactions matter much more once the fix is accounted for. Training ConsFormer on S_fix, against fix-aware greedy, is the next experiment.
 
 **Still to come:**
-- results on the held-out test networks (unseen seeds, KMNIST, tanh, and a width never seen in training);
 - the Combinatorial Brain Surgeon's swap search as a baseline;
 - per-layer budget allocation.
 
@@ -101,13 +111,14 @@ The exact-solver baseline needs a Gurobi licence. A free academic licence is ava
 
 Each script has its settings at the top. Results go to `results/`, and networks and checkpoints to `nets/` (not committed).
 
-| Step | Command | Time |
-|---|---|---|
-| Train the 27 networks and check them | `python src/train_nets.py` | runs on CPU |
-| Baseline sweep, then figures | `python experiments/baseline_sweep.py`, then `python experiments/plot_baselines.py` | about 15 min of pruning time; resumable |
-| Gap to Gurobi | `python experiments/exact_gaps.py` | several hours (first-layer rows alone took about 4 h); resumable |
-| Fix-aware score experiment | `python experiments/fix_aware_gaps.py` | about 11 min |
-| Train ConsFormer (11 runs) | `python experiments/train_consformer.py` | about 6 h on an RTX 50-series GPU; resumable |
+| Step | Command |
+|---|---|
+| Train the 27 networks and check them | `python src/train_nets.py` |
+| Baseline sweep, then figures | `python experiments/baseline_sweep.py`, then `python experiments/plot_baselines.py` |
+| Gap to Gurobi | `python experiments/exact_gaps.py` |
+| Fix-aware score experiment | `python experiments/fix_aware_gaps.py` |
+| Train ConsFormer (11 runs) | `python experiments/train_consformer.py` |
+| Compare ConsFormer with the baselines on the validation and test networks | `python experiments/consformer_vs_baselines.py` |
 
 Each experiment has a matching check script: `check_baselines.py`, `check_exact.py`, `check_fix_aware.py` and `check_consformer.py`.
 

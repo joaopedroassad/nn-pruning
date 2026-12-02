@@ -18,11 +18,11 @@ import baselines
 import scores
 from consformer import improve_masks
 from evaluate import write_rows
+from prune import SPARSITIES
 from train_consformer import load_best_model, load_layers
 from train_nets import NETS
 
 RUN = None
-SPARSITIES = (0.9,)
 STEPS = 200
 FIRST_LAYER_ROWS = 64
 BASELINES = ("greedy", "wanda", "magnitude")
@@ -68,6 +68,7 @@ def compare(rows):
         result[f"below_{method}"] = 1 - statistics.median(ratios)
         result[f"rows_below_{method}"] = sum(ratio < 1 for ratio in ratios) / len(ratios)
     result["times_greedy"] = statistics.median(row["consformer"] / row["greedy"] for row in rows)
+    result["wanda_times_greedy"] = statistics.median(row["wanda"] / row["greedy"] for row in rows)
     return result
 
 
@@ -86,12 +87,12 @@ def summarise(rows, seen):
 
 def print_summary(summary):
     print(f"\n{'group':24} {'sparsity':>8} {'layers':>7} {'rows':>5} {'below Wanda':>17} "
-          f"{'below magnitude':>17} {'x greedy':>9}")
+          f"{'below magnitude':>17} {'x greedy':>9} {'Wanda x greedy':>15}")
     for entry in summary:
         print(f"{entry['group']:24} {entry['sparsity']:>8.0%} {entry['layers']:>7} {entry['rows']:>5} "
               f"{entry['below_wanda']:>9.1%} ({entry['rows_below_wanda']:>4.0%}) "
               f"{entry['below_magnitude']:>9.1%} ({entry['rows_below_magnitude']:>4.0%}) "
-              f"{entry['times_greedy']:>9.3f}")
+              f"{entry['times_greedy']:>9.3f} {entry['wanda_times_greedy']:>15.3f}")
 
 
 def main():
