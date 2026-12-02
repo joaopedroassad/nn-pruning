@@ -129,7 +129,7 @@ def save_checkpoint(path, config, model, optimizer, state):
 
 
 def load_checkpoint(path, model, optimizer):
-    checkpoint = torch.load(path, weights_only=True)
+    checkpoint = torch.load(path, map_location=DEVICE, weights_only=True)
     model.load_state_dict(checkpoint["model"])
     optimizer.load_state_dict(checkpoint["optimizer"])
     torch.set_rng_state(checkpoint["rng"])

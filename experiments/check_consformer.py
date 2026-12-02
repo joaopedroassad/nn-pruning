@@ -33,7 +33,7 @@ def verdict(ok):
 def load_model():
     rows = [row for row in read_rows(RUNS_CSV) if row["use_bias"] == "True"]
     name = RUN or min(rows, key=lambda row: float(row["val_ratio"]))["run"]
-    checkpoint = torch.load(CHECKPOINTS / f"{name}.pt", weights_only=True)
+    checkpoint = torch.load(CHECKPOINTS / f"{name}.pt", map_location=DEVICE, weights_only=True)
     model = ConsFormer(**model_args(checkpoint["config"])).to(DEVICE)
     model.load_state_dict(checkpoint["state"]["best_model"])
     print(f"Checking {name} (best validation S/S_greedy {checkpoint['state']['best_ratio']:.3f})\n")
