@@ -74,6 +74,7 @@ The table shows median damage relative to greedy (1.00 = equal to greedy) on the
 - **It beats magnitude everywhere, and Wanda everywhere except first-layer rows at 50%.**
 - **It matches greedy on hidden-layer rows at 95–98%, but doesn't beat it.** Started from greedy's own mask, it finds an improvement on only 0–7% of rows.
 - **The attention bias made no measurable difference on S.** 1.302 without it vs 1.328 with it on the validation metric, inside the seed spread of ±0.03.
+- **Training on first-layer rows doesn't hurt hidden layers.** Five models trained on hidden-layer rows only matched the mixed models within the seed spread at 90–98% sparsity, and were slightly worse at 80%.
 
 ### What this means
 
