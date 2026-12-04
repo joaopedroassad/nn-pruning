@@ -87,9 +87,26 @@ On 8 test networks it never saw in training, each with a dataset (KMNIST), activ
 | 95% | 1.6 | **1.3** | 1.4 | **1.10** |
 | 98% | 1.2 | **1.1** | 1.2 | **1.02** |
 
+### 5. Accuracy of the pruned networks
+
+The same model then pruned every layer of each network in turn, and the pruned networks were scored on their test sets. There are two versions: masks only, and masks followed by the least-squares fix, refitted at each layer so the pruned network tracks the dense network's outputs. The table shows median test accuracy (%) on the same 8 unseen test networks:
+
+| Sparsity | With fix: ConsFormer | With fix: greedy | With fix: Wanda | Masks only: ConsFormer | Masks only: greedy | Masks only: Wanda |
+|---|---|---|---|---|---|---|
+| 50% | 89.1 | 89.2 | 89.1 | 87.9 | 88.9 | 87.3 |
+| 70% | 87.3 | 87.0 | 87.0 | 79.9 | 84.0 | 76.9 |
+| 80% | 81.1 | 82.0 | 80.7 | 66.9 | 73.1 | 58.7 |
+| 90% | 59.7 | 58.0 | 53.7 | 34.5 | 41.2 | 31.3 |
+| 95% | 33.1 | 37.7 | 31.5 | 18.8 | 23.0 | 16.1 |
+| 98% | 18.3 | 19.3 | 22.7 | 16.3 | 17.1 | 11.2 |
+
+- **With the fix, ConsFormer is level with greedy.** It beats greedy on 2–5 of the 8 networks at each sparsity, and the median difference per network is between −2.0 and +0.4 points. Against Wanda, the median gain is 1.0 point at 80% and 4.3 at 90%.
+- **Masks only, greedy is clearly more accurate,** as its lower S predicts. ConsFormer loses to greedy on every network at 50–80%, by a median of 2.4 points at 70% and 6.9 at 80%. It still beats Wanda by 4.3 and 11.0 points.
+- **At 95–98% every method is close to chance (10%) on most networks,** so those rows are mostly noise.
+
 ### What this means
 
-On S, greedy is close to optimal, so there is little room for a learned solver. That matches what ConsFormer achieves: better than the one-shot heuristics, not better than greedy. The weight interactions matter much more once the fix is accounted for. Training ConsFormer on S_fix, against fix-aware greedy, is the next experiment.
+On S, greedy is close to optimal, so there is little room for a learned solver. That matches what ConsFormer achieves, both on S and on the pruned networks' accuracy: better than the one-shot heuristics, not better than greedy. The weight interactions matter much more once the fix is accounted for. Training ConsFormer on S_fix, against fix-aware greedy, is the next experiment.
 
 **Still to come:**
 - the Combinatorial Brain Surgeon's swap search as a baseline;
@@ -119,6 +136,7 @@ Each script has its settings at the top. Results go to `results/`, and networks 
 | Fix-aware score experiment | `python experiments/fix_aware_gaps.py` |
 | Train ConsFormer (11 runs) | `python experiments/train_consformer.py` |
 | Compare ConsFormer with the baselines on the validation and test networks | `python experiments/consformer_vs_baselines.py` |
+| Test accuracy of networks pruned with ConsFormer | `python experiments/consformer_accuracy.py` (needs the baseline sweep's results) |
 
 Each experiment has a matching check script: `check_baselines.py`, `check_exact.py`, `check_fix_aware.py` and `check_consformer.py`.
 
